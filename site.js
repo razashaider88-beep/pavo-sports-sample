@@ -108,7 +108,9 @@ addEventListener('scroll', reelTick, { passive: true }); addEventListener('resiz
 /* shipping globe */
 const SAY = { express: 'Samples and small orders, door to door.', air: 'Medium orders with a fixed date, from Sialkot or Lahore airport to yours.', sea: 'Large orders at the lowest cost per piece. By road to Karachi, then by ship.' };
 let setGlobe, mode = 'express'; $$('.modes button').forEach(b => b.onclick = () => { mode = b.dataset.m; $$('.modes button').forEach(o => o.setAttribute('aria-pressed', o === b)); $('.route').textContent = SAY[mode]; setGlobe && setGlobe(mode); });
-new IntersectionObserver((e, o) => { if (!e[0].isIntersecting) return; o.disconnect(); import('./globe.js').then(m => m.makeGlobe($('.globe canvas'), calm)).then(f => { setGlobe = f; f(mode); }).catch(err => { console.error('Globe did not load', err); $('.globe').hidden = true; }); }, { rootMargin: '700px' }).observe($('.ship'));
+let globeOn; const startGlobe = () => { if (globeOn) return; globeOn = true; import('./globe.js').then(m => m.makeGlobe($('.globe canvas'), calm)).then(f => { setGlobe = f; f(mode); }).catch(err => { console.error('Globe did not load', err); $('.globe').hidden = true; }); };
+new IntersectionObserver((e, o) => { if (!e[0].isIntersecting) return; o.disconnect(); startGlobe(); }, { rootMargin: '700px' }).observe($('.ship'));
+addEventListener('load', () => setTimeout(startGlobe, 2500)); // ready before the visitor scrolls there
 
 /* enquiry */
 $('#f').addEventListener('submit', e => { e.preventDefault(); const t = [...new FormData(e.target)].filter(x => x[1]).map(x => x.join(': ')).join('\n'); open('https://wa.me/923227314472?text=' + encodeURIComponent('Hello Pavo Sports, please send me a price.\n\n' + t), '_blank', 'noopener'); });
